@@ -43,11 +43,11 @@ nextflow_pipeline {
                 }
             }
 
-            // GWAMA output, its formatting and the summaries are deterministic
+            // The quantitative meta files and the summaries are byte-identical on every runner. The
+            // binary files are not: their beta/SE come from log(OR), whose last bits vary by CPU (even
+            // at 8 significant digits), so they are checked by content above, not by md5.
             assert snapshot(
-                path("$outputDir/Meta/Sumstats/ALL.bin_PHENO1.meta.gz"),
                 path("$outputDir/Meta/Sumstats/ALL.quant_PHENO1.meta.gz"),
-                path("$outputDir/Meta/Sumstats/JUST_23.bin_PHENO1.meta.gz"),
                 path("$outputDir/Meta/Sumstats/JUST_23.quant_PHENO1.meta.gz"),
                 path("$outputDir/Summary/gwama_meta_all_suggestive.csv"),
                 path("$outputDir/Summary/gwama_meta_analysis_sizes.csv")

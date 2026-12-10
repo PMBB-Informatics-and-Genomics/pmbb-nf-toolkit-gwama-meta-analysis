@@ -1,9 +1,7 @@
 {
     "core: test profile (POP1-3, legacy column names, fixed + random effects)": {
         "content": [
-            "ALL.bin_PHENO1.meta.gz:md5,0416e0930bd248c3e11a27afbefab47b",
             "ALL.quant_PHENO1.meta.gz:md5,e9ebbf092c4e5ee343e53f68970c60b2",
-            "JUST_23.bin_PHENO1.meta.gz:md5,988c0f7b663f56558367ed87053fd026",
             "JUST_23.quant_PHENO1.meta.gz:md5,5a1d03b99fadcc36670fbfb9127d2de0",
             "gwama_meta_all_suggestive.csv:md5,9f1be0ca8dc74313527b4e3a9d1f4b8a",
             "gwama_meta_analysis_sizes.csv:md5,90348a4770359b6a0a2773d6aa358cc4"
@@ -12,6 +10,6 @@
             "nf-test": "0.9.2",
             "nextflow": "24.04.3"
         },
-        "timestamp": "2026-12-09T21:29:46.425986438"
+        "timestamp": "2026-12-09T22:14:33.986308117"
     }
 }
