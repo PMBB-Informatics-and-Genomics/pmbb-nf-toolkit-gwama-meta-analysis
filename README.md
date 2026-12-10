@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis)](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis/releases)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25072035.svg)](https://doi.org/10.5281/zenodo.25072035)
 
 ## Overview
 
