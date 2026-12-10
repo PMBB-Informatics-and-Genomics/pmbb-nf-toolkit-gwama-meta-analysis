@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis/main/nextflow_schema.json",
+  "title": "pmbb-nf-toolkit-gwama-meta-analysis parameters",
+  "description": "Fixed- and random-effects meta-analysis of GWAS summary statistics across cohorts with GWAMA.",
+  "type": "object",
+  "$defs": {
+    "meta_options": {
+      "title": "Meta-analysis scheme",
+      "type": "object",
+      "description": "Which cohorts are combined, for which phenotypes, and how.",
+      "required": [
+        "analyses"
+      ],
+      "properties": {
+        "analyses": {
+          "type": "object",
+          "description": "Meta-analyses to run: each key is an analysis name, each value the list of cohorts it combines, e.g. {ALL: [AFR, EUR, EAS], AFR_EUR: [AFR, EUR]}. A cohort may be in several analyses.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "random_effect_analyses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Analyses (keys of analyses) run with GWAMA's random-effects correction (--random). The others are fixed-effects."
+        },
+        "bin_pheno_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Binary phenotypes. GWAMA meta-analyses odds ratios; inputs need OR with a 95% CI, OR and SE, or BETA (log OR) and SE."
+        },
+        "quant_pheno_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Quantitative phenotypes. Inputs need BETA and SE."
+        }
+      }
+    },
+    "input_options": {
+      "title": "Inputs",
+      "type": "object",
+      "description": "Where each cohort's summary statistics are and how their columns are named.",
+      "required": [
+        "sumstats_pattern"
+      ],
+      "properties": {
+        "sumstats_pattern": {
+          "type": "string",
+          "description": "Path or URL of one cohort's summary statistics, with {cohort} and {pheno} placeholders, e.g. 'gwas/{cohort}/Sumstats/{cohort}.{pheno}.gwas.saige.gz'. Relative paths are resolved from the launch directory. Files must be tab-separated (gzip allowed). Cohort/phenotype pairs whose file is missing are skipped and listed in Summary/sumstats_dropped.txt."
+        },
+        "input_col_names": {
+          "type": "object",
+          "default": {
+            "MARKERNAME": "variant_id",
+            "EA": "effect_allele",
+            "NEA": "other_allele",
+            "BETA": "beta",
+            "SE": "standard_error",
+            "OR": "odds_ratio",
+            "OR_95L": "ci_lower",
+            "OR_95U": "ci_upper",
+            "EAF": "effect_allele_frequency",
+            "N": "n",
+            "N_CASE": "n_cases",
+            "N_CTRL": "n_controls",
+            "CHR": "chromosome",
+            "POS": "base_pair_location"
+          },
+          "description": "Maps GWAMA input columns (keys: MARKERNAME, EA, NEA, BETA, SE, OR, OR_95L, OR_95U, EAF, N, N_CASE, N_CTRL, CHR, POS) to the column names in the input files. The default reads GWAS-SSF (sumstats standard v0) names. Names are matched exactly, then ignoring case; unmapped or absent columns are skipped. MARKERNAME, EA, NEA, CHR and POS are required. MARKERNAME must identify the same variant across cohorts.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "min_meta_input_EAF": {
+          "type": "number",
+          "default": 0.05,
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "Drop input variants whose effect allele frequency is below this or above 1 minus this (applied per cohort, when EAF is mapped)."
+        }
+      }
+    },
+    "output_options": {
+      "title": "Output",
+      "type": "object",
+      "description": "Where results go and how they are summarised.",
+      "properties": {
+        "outdir": {
+          "type": "string",
+          "default": "results",
+          "format": "directory-path",
+          "description": "Output directory."
+        },
+        "publish_dir_mode": {
+          "type": "string",
+          "default": "copy",
+          "enum": [
+            "copy",
+            "copyNoFollow",
+            "link",
+            "move",
+            "rellink",
+            "symlink"
+          ],
+          "description": "How results are published to outdir.",
+          "hidden": true
+        },
+        "p_cutoff_summarize": {
+          "type": "number",
+          "default": 1e-05,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "P-value threshold for the suggestive-hits tables (Meta/Suggestive/ and Summary/gwama_meta_all_suggestive.csv)."
+        },
+        "skip_postprocessing_errors": {
+          "type": "boolean",
+          "default": false,
+          "description": "Keep going when a Manhattan/QQ plot task fails, instead of stopping the run."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/meta_options"
+    },
+    {
+      "$ref": "#/$defs/input_options"
+    },
+    {
+      "$ref": "#/$defs/output_options"
+    }
+  ]
+}

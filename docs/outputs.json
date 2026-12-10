@@ -1,0 +1,16 @@
+[
+  {"path": "manifest.json", "format": "json", "columns": null, "when": "every successful run (I/O standard v0 run manifest)"},
+  {"path": "Meta/Sumstats/<analysis>.<pheno>.meta.gz", "format": "gwas-ssf", "columns": ["chromosome", "base_pair_location", "effect_allele", "other_allele", "beta", "standard_error", "effect_allele_frequency", "p_value", "variant_id", "n", "odds_ratio", "ci_lower", "ci_upper", "z", "q_statistic", "q_p_value", "i2", "n_studies", "effects"], "when": "every analysis and phenotype (odds_ratio only for binary phenotypes; ci_lower/ci_upper are the odds-ratio CI for binary, the beta CI for quantitative)"},
+  {"path": "Meta/Suggestive/<analysis>.<pheno>.meta_filtered.txt", "format": "tsv", "columns": ["analysis", "phenotype", "chromosome", "base_pair_location", "effect_allele", "other_allele", "beta", "standard_error", "effect_allele_frequency", "p_value", "variant_id", "n", "odds_ratio", "ci_lower", "ci_upper", "z", "q_statistic", "q_p_value", "i2", "n_studies", "effects"], "when": "every analysis and phenotype (rows with p_value <= p_cutoff_summarize; may have no rows)"},
+  {"path": "Meta/<analysis>/<pheno>.sumstats.in", "format": "other", "columns": null, "when": "every analysis and phenotype (GWAMA input file list)"},
+  {"path": "Meta/<analysis>/<pheno>.meta.gc.out", "format": "other", "columns": null, "when": "every analysis and phenotype (GWAMA genomic-control lambda per cohort)"},
+  {"path": "Meta/<analysis>/<pheno>.meta.log.out", "format": "other", "columns": null, "when": "every analysis and phenotype (GWAMA log)"},
+  {"path": "Plots/<analysis>.<pheno>.manhattan.png", "format": "png", "columns": null, "when": "every analysis and phenotype"},
+  {"path": "Plots/<analysis>.<pheno>.qq.png", "format": "png", "columns": null, "when": "every analysis and phenotype"},
+  {"path": "Plots/<analysis>.<pheno>.qq.csv", "format": "csv", "columns": ["", "P", "Exp P", "Log P", "Log Exp P"], "when": "every analysis and phenotype (QQ plot points)"},
+  {"path": "Summary/gwama_meta_all_suggestive.csv", "format": "csv", "columns": ["analysis", "phenotype", "chromosome", "base_pair_location", "effect_allele", "other_allele", "beta", "standard_error", "effect_allele_frequency", "p_value", "variant_id", "n", "odds_ratio", "ci_lower", "ci_upper", "z", "q_statistic", "q_p_value", "i2", "n_studies", "effects"], "when": "always"},
+  {"path": "Summary/gwama_meta_analysis_sizes.csv", "format": "csv", "columns": ["analysis", "phenotype", "n_cohorts", "cohorts", "n_samples"], "when": "always"},
+  {"path": "Summary/sumstats_dropped.txt", "format": "tsv", "columns": ["cohort", "phenotype", "path"], "when": "always (header only when every input was found)"},
+  {"path": "pipeline_report.html", "format": "html", "columns": null, "when": "always (Nextflow report)"},
+  {"path": "pipeline_timeline.html", "format": "html", "columns": null, "when": "always (Nextflow timeline)"}
+]

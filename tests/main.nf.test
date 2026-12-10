@@ -1,0 +1,115 @@
+// GWAMA meta-analysis pipeline tests. Inputs are release assets of pmbb-nf-toolkit-test-data,
+// read by URL. Checks live in tests/lib/GwamaChecks.groovy.
+// Tests tagged "core" run on every PR; the rest run with the extended-tests label or by hand.
+//
+// Truth (from the datasets' truth_planted.tsv): quant_PHENO1 = qt1 has APOE rs429358 (C, beta > 0)
+// and rs7412 (T, beta < 0); bin_PHENO1 = bt1 has TCF7L2 rs7903146 (T, beta > 0).
+nextflow_pipeline {
+    name "gwama-meta-analysis end to end"
+    script "../main.nf"
+
+    test("core: test profile (POP1-3, legacy column names, fixed + random effects)") {
+        tag "core"
+        config "../conf/test.config"
+        when { params { outdir = "$outputDir" } }
+        then {
+            assert workflow.success
+            GwamaChecks.checkManifest("$outputDir")
+
+            def all_q = GwamaChecks.checkMetaSumstats("$outputDir/Meta/Sumstats/ALL.quant_PHENO1.meta.gz", 40000)
+            GwamaChecks.checkSignal(all_q, 'rs429358', 5e-8, 1)
+            GwamaChecks.checkSignal(all_q, 'rs7412', 5e-8, -1)
+            def all_b = GwamaChecks.checkMetaSumstats("$outputDir/Meta/Sumstats/ALL.bin_PHENO1.meta.gz", 40000)
+            assert 'odds_ratio' in all_b.header
+            GwamaChecks.checkSignal(all_b, 'rs7903146', 5e-8, 1)
+            // three cohorts went into ALL: some variants are in all three
+            assert all_b.rows.any { it.n_studies == '3' }
+            ['JUST_23.quant_PHENO1', 'JUST_23.bin_PHENO1'].each {
+                def t = GwamaChecks.checkMetaSumstats("$outputDir/Meta/Sumstats/${it}.meta.gz", 40000)
+                assert t.rows.every { r -> r.n_studies in ['1', '2'] } : "${it}: more than 2 studies"
+            }
+
+            def sizes = GwamaChecks.table("$outputDir/Summary/gwama_meta_analysis_sizes.csv")
+            assert sizes.rows.collect { [it.analysis, it.phenotype, it.n_cohorts, it.n_samples] } == [
+                ['ALL', 'bin_PHENO1', '3', '65000'], ['ALL', 'quant_PHENO1', '3', '65000'],
+                ['JUST_23', 'bin_PHENO1', '2', '35000'], ['JUST_23', 'quant_PHENO1', '2', '35000']]
+            def hits = GwamaChecks.table("$outputDir/Summary/gwama_meta_all_suggestive.csv")
+            assert hits.rows.every { it.p_value.toDouble() <= 1e-5 }
+            assert GwamaChecks.table("$outputDir/Summary/sumstats_dropped.txt").rows.isEmpty()
+            ['ALL', 'JUST_23'].each { a ->
+                ['bin_PHENO1', 'quant_PHENO1'].each { p ->
+                    ['manhattan.png', 'qq.png'].each { assert file("$outputDir/Plots/${a}.${p}.${it}").exists() }
+                    assert file("$outputDir/Meta/${a}/${p}.meta.gc.out").exists()
+                }
+            }
+
+            // GWAMA output, its formatting and the summaries are deterministic
+            assert snapshot(
+                path("$outputDir/Meta/Sumstats/ALL.bin_PHENO1.meta.gz"),
+                path("$outputDir/Meta/Sumstats/ALL.quant_PHENO1.meta.gz"),
+                path("$outputDir/Meta/Sumstats/JUST_23.bin_PHENO1.meta.gz"),
+                path("$outputDir/Meta/Sumstats/JUST_23.quant_PHENO1.meta.gz"),
+                path("$outputDir/Summary/gwama_meta_all_suggestive.csv"),
+                path("$outputDir/Summary/gwama_meta_analysis_sizes.csv")
+            ).match()
+        }
+    }
+
+    test("core: GWAS-SSF inputs with the default input_col_names (core-sim-sumstats-panel)") {
+        tag "core"
+        when {
+            params {
+                outdir = "$outputDir"
+                analyses = [EUR_AFR_EAS: ['EUR', 'AFR', 'EAS']]
+                random_effect_analyses = ['EUR_AFR_EAS']
+                bin_pheno_list = ['bt1']
+                quant_pheno_list = ['qt1']
+                sumstats_pattern = "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/core-sim-sumstats-panel-v1/core_sim_sumstats_panel.{cohort}.{pheno}.tsv.gz"
+                min_meta_input_EAF = 0.01
+            }
+        }
+        then {
+            assert workflow.success
+            GwamaChecks.checkManifest("$outputDir")
+            def q = GwamaChecks.checkMetaSumstats("$outputDir/Meta/Sumstats/EUR_AFR_EAS.qt1.meta.gz", 40000)
+            GwamaChecks.checkSignal(q, 'chr19:44908684:T:C', 5e-8, 1)    // APOE rs429358
+            GwamaChecks.checkSignal(q, 'chr19:44908822:C:T', 5e-8, -1)   // APOE rs7412
+            def b = GwamaChecks.checkMetaSumstats("$outputDir/Meta/Sumstats/EUR_AFR_EAS.bt1.meta.gz", 40000)
+            GwamaChecks.checkSignal(b, 'chr10:112998590:C:T', 5e-8, 1)   // TCF7L2 rs7903146
+            def sizes = GwamaChecks.table("$outputDir/Summary/gwama_meta_analysis_sizes.csv")
+            assert sizes.rows.collect { [it.phenotype, it.n_cohorts, it.n_samples] } == [['bt1', '3', '100000'], ['qt1', '3', '100000']]
+        }
+    }
+
+    // Port of the workbench test_config_gwama_no_annot (binary only, two phenotypes), plus an
+    // analysis with a cohort that has no files (POP4): its inputs are listed as dropped and
+    // the analysis runs on the cohorts that exist.
+    test("legacy no_annot config with a missing cohort") {
+        config "../conf/test.config"
+        when {
+            params {
+                outdir = "$outputDir"
+                analyses = [ALL: ['POP1', 'POP2', 'POP3'], JUST_23: ['POP2', 'POP3'], WITH_MISSING: ['POP1', 'POP4']]
+                random_effect_analyses = ['ALL']
+                bin_pheno_list = ['bin_PHENO1', 'bin_PHENO2']
+                quant_pheno_list = []
+                p_cutoff_summarize = 0.01
+            }
+        }
+        then {
+            assert workflow.success
+            GwamaChecks.checkManifest("$outputDir")
+            def dropped = GwamaChecks.table("$outputDir/Summary/sumstats_dropped.txt")
+            assert dropped.rows.collect { [it.cohort, it.phenotype] } == [['POP4', 'bin_PHENO1'], ['POP4', 'bin_PHENO2']]
+            def sizes = GwamaChecks.table("$outputDir/Summary/gwama_meta_analysis_sizes.csv")
+            assert sizes.rows.size() == 6
+            def withMissing = sizes.rows.findAll { it.analysis == 'WITH_MISSING' }
+            assert withMissing.every { it.n_cohorts == '1' && it.cohorts == 'POP1' && it.n_samples == '30000' }
+            ['ALL', 'JUST_23', 'WITH_MISSING'].each { a ->
+                ['bin_PHENO1', 'bin_PHENO2'].each { p ->
+                    GwamaChecks.checkMetaSumstats("$outputDir/Meta/Sumstats/${a}.${p}.meta.gz", 40000)
+                }
+            }
+        }
+    }
+}
