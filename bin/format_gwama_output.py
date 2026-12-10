@@ -29,6 +29,11 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
+def sig8(x):
+    """Floats as strings with 8 significant digits ('NA' for missing)."""
+    return x.map(lambda v: 'NA' if pd.isna(v) else f'{v:.8g}')
+
+
 def chrom_key(c):
     c = str(c)
     return (0, int(c), '') if c.isdigit() else (1, 0, c)
@@ -50,8 +55,10 @@ def format_meta(meta, coords):
     })
     if 'OR' in df.columns:
         beta = np.log(df['OR'])
-        out['beta'] = beta
-        out['standard_error'] = (beta - np.log(df['OR_95L'])) / 1.96
+        # np.log can differ in the last bit between CPUs; 8 significant digits keep the
+        # output bytes the same everywhere (GWAMA's OR itself has only 6 decimals)
+        out['beta'] = sig8(beta)
+        out['standard_error'] = sig8((beta - np.log(df['OR_95L'])) / 1.96)
     else:
         out['beta'] = df['beta']
         out['standard_error'] = df['se']
