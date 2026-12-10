@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: pmbb-nf-toolkit-gwama-meta-analysis
+message: If you use this pipeline, please cite it using the DOI in the README.
+authors:
+  - family-names: Rodriguez
+    given-names: Zachary
+    affiliation: University of Pennsylvania
+    orcid: https://orcid.org/0000-0002-4591-803X
+  - name: Penn Medicine BioBank
+repository-code: https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis
+license: MIT
+abstract: >-
+  Nextflow pipeline for fixed- and random-effects meta-analysis of GWAS summary statistics across cohorts or biobanks with GWAMA, producing GWAS-SSF meta-analysis summary statistics, heterogeneity statistics, suggestive-hit tables and Manhattan and QQ plots. Part of the PMBB nf-toolkit.
+keywords:
+  - nextflow
+  - GWAMA
+  - meta-analysis
+  - GWAS
+  - summary statistics
+  - multi-ancestry
+  - biobank
+  - PMBB

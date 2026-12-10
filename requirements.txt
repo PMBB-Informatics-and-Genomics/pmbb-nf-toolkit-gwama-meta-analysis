@@ -1,0 +1,5 @@
+# Same pins as docker/environment.yml (GWAMA is conda-only; NEAT-Plots is installed from GitHub in the image).
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+matplotlib==3.10.9

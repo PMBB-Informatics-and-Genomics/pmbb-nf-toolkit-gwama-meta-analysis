@@ -1,0 +1,8 @@
+display_name: GWAMA meta-analysis
+category: meta-analysis   # phenotyping | association | meta-analysis | prs | annotation | heritability | post-gwas
+description: Fixed- and random-effects meta-analysis of GWAS summary statistics across cohorts with GWAMA.
+image: pennbiobank/gwama-meta-analysis
+platforms_tested: [local-docker]
+io_standard: v0
+doi: null
+zenodo_concept_id: null

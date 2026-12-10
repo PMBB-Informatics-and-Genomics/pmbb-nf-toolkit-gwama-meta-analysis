@@ -1,0 +1,8 @@
+work/
+.nextflow*
+results/
+.nf-test/
+.nftk/
+*.sif
+.nf-test.log
+__pycache__/

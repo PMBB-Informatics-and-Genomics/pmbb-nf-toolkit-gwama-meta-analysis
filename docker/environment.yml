@@ -1,0 +1,15 @@
+# GWAMA plus the Python packages the bin/ scripts use. Keep in sync with requirements.txt
+# and docker/smoke.sh. Pins: the versions that resolved in the first build (2026-12-09).
+name: base
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.16
+  - numpy=2.4.6
+  - pandas=3.0.3
+  - scipy=1.17.1
+  - matplotlib=3.10.9
+  - gwama=2.2.2
+  - procps-ng   # `ps`, for Nextflow task metrics
+  - pip
