@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis/compare/v0.1.0...v1.0.0) (2026-12-10)
+
+
+### Miscellaneous Chores
+
+* release 1.0.0 ([#6](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis/issues/6)) ([6d79c41](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis/commit/6d79c41074bac06abe20fff1aad6687e211b5b19))
+
 ## 0.1.0 (2026-12-10)
 
 
