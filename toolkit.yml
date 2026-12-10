@@ -4,5 +4,5 @@ description: Fixed- and random-effects meta-analysis of GWAS summary statistics 
 image: pennbiobank/gwama-meta-analysis
 platforms_tested: [local-docker]
 io_standard: v0
-doi: null
-zenodo_concept_id: null
+doi: 10.5281/zenodo.25072035
+zenodo_concept_id: 25072035
