@@ -133,6 +133,12 @@ The tests read simulated summary statistics with known true effects from [pmbb-n
 
 ## Upgrading
 
+From the legacy `pmbb-nf-toolkit-gwama-meta-analysis` (versions before v1.0.0, now archived as `pmbb-nf-toolkit-gwama-meta-analysis-legacy`):
+
+- This repository replaced the legacy one under the same name at v1.0.0. Nextflow keeps the old history in its cache, so run `nextflow drop PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis` once before `nextflow run ... -r v1.0.0`.
+- If you ran `nextflow pull` before dropping, the pull fails and leaves merge conflicts in Nextflow's copy; after that every command, `nextflow drop` included, stops with "Project config file is malformed". Delete the copy and run again: `rm -rf ~/.nextflow/assets/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-gwama-meta-analysis` (or under `$NXF_HOME/assets/` if you set it).
+- Pin a release with `-r vX.Y.Z`. The legacy tags remain in `pmbb-nf-toolkit-gwama-meta-analysis-legacy`.
+
 From the workbench `GWAMA_META` pipeline:
 
 - Inputs are found through `--sumstats_pattern` instead of `<launch dir>/<cohort>/Sumstats/<cohort>.<pheno><sumstats_suffix>`. The old layout is `--sumstats_pattern '{cohort}/Sumstats/{cohort}.{pheno}<suffix>'`.
